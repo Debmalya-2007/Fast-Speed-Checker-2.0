@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fast Speed Checker</title>
+  <style>
+    body {
+      background-color: #0d1117;
+      color: white;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    h1 {
+      color: #58a6ff;
+      margin-bottom: 25px;
+      font-size: 1.8rem;
+    }
+
+    /* Wrapper contains spinning circle + static text */
+    .circle-wrapper {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      margin-bottom: 20px;
+    }
+
+    /* Spinning circle */
+    .circle {
+      width: 100%;
+      height: 100%;
+      border: 8px solid rgba(255,255,255,0.1);
+      border-top: 8px solid #58a6ff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Speed number stays fixed in center */
+    .speed {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 48px;
+      font-weight: bold;
+    }
+
+    .unit {
+      position: absolute;
+      top: 120px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 16px;
+      color: #a3a3a3;
+    }
+
+    .info {
+      text-align: center;
+      color: #a3a3a3;
+      margin: 5px;
+    }
+
+    button {
+      margin-top: 20px;
+      background: #238636;
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      background: #555;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <h1>Fast Speed Checker</h1>
+
+  <!-- Circle wrapper with static number -->
+  <div class="circle-wrapper">
+    <div class="circle" id="loader"></div>
+    <div class="speed" id="speed-value">0</div>
+    <div class="unit">Mbps</div>
+  </div>
+
+  <div class="info" id="status">Press Start to begin</div>
+  <button id="start-btn" onclick="startTest()">Start Test</button>
+
+  <div class="info" id="ping">Ping: -- ms</div>
+  <div class="info" id="upload">Upload: -- Mbps</div>
+
+  <script>
+    async function startTest() {
+      const btn = document.getElementById("start-btn");
+      const status = document.getElementById("status");
+      const speed = document.getElementById("speed-value");
+      const ping = document.getElementById("ping");
+      const upload = document.getElementById("upload");
+      const loader = document.getElementById("loader");
+
+      btn.disabled = true;
+      status.textContent = "Testing... please wait";
+      speed.textContent = "0";
+      loader.style.animationPlayState = "running";
+
+      try {
+        // Replace with your public backend URL after deployment
+        // Replace localhost with your LAN IP
+        const res = await fetch("http://192.168.1.19:5000/test-speed");
+
+        const data = await res.json();
+
+        if (data.error) throw new Error(data.error);
+
+        speed.textContent = data.download.toFixed(1);
+        ping.textContent = `Ping: ${data.ping} ms`;
+        upload.textContent = `Upload: ${data.upload} Mbps`;
+        status.textContent = "✅ Test Complete";
+      } catch (e) {
+        status.textContent = "❌ Error: " + e.message;
+      }
+
+      loader.style.animationPlayState = "paused";
+      btn.disabled = false;
+    }
+  </script>
+  <div class="footer">Made by Debmalya Dutta Teertha</div>
+  
+</body>
+</html>
